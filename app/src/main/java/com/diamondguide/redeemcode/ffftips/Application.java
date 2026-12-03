@@ -7,7 +7,13 @@ import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager;
 import com.vifarmer.ads.lib.application.AdsApplication;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 public class Application extends AdsApplication {
+    ArrayList<String> turnOnConfig = new ArrayList<>(Arrays.asList());
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -27,8 +33,21 @@ public class Application extends AdsApplication {
         return "";
     }
 
+    @NonNull
     @Override
     public Boolean buildDebug() {
         return BuildConfig.DEBUG;
+    }
+
+    @NonNull
+    @Override
+    public Boolean getDebugTech() {
+        return false;
+    }
+
+    @NonNull
+    @Override
+    public List<String> getListTurnOnRemoteKeys() {
+        return turnOnConfig;
     }
 }

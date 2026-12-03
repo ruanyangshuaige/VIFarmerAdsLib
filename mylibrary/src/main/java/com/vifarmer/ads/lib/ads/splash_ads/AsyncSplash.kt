@@ -62,7 +62,7 @@ class AsyncSplash {
     private var listIdBannerSplash: MutableList<String> =
         arrayListOf("ca-app-pub-3940256099942544/6300978111")
     private var adsKey: String = ""
-    private var listTurnOffRemoteKeys: MutableList<String> = mutableListOf()
+    //private var listTurnOffRemoteKeys: MutableList<String> = mutableListOf()
     private var activity: AppCompatActivity? = null
     private var interCallback: InterCallback? = null
     private var appOpenCallback: AppOpenCallback? = null
@@ -73,7 +73,7 @@ class AsyncSplash {
         arrayListOf() //comment for billing
     private var timeOutSplash = 60000L
     private var isLoopAdsSplash = false
-    private var useTechManagerOrDetectTestAd = DETECT_TEST_AD
+    //private var useTechManagerOrDetectTestAd = DETECT_TEST_AD
 
     //1.use for log event time out 12s
     private var initRemoteConfig = false
@@ -180,8 +180,8 @@ class AsyncSplash {
     companion object {
         private const val MAX_EVENT_NAME_LENGTH = 40
         private const val DEFAULT_EVENT_NAME = "event_unknown"
-        const val TECH_MANAGER = "TechManager"
-        const val DETECT_TEST_AD = "DetectTestAd"
+        //const val TECH_MANAGER = "TechManager"
+        //const val DETECT_TEST_AD = "DetectTestAd"
         private var INSTANCE: AsyncSplash? = null
         fun getInstance(): AsyncSplash {
             if (INSTANCE == null) {
@@ -226,13 +226,13 @@ class AsyncSplash {
         this.welcomeBackClass = null
         this.isShowBannerSplash = false
         this.listIdBannerSplash = arrayListOf("ca-app-pub-3940256099942544/6300978111")
-        this.listTurnOffRemoteKeys = mutableListOf()
-        this.isDebug = false
+        //this.listTurnOffRemoteKeys = mutableListOf()
+        //this.isDebug = false
         this.isUseBilling = false
         this.listProductDetailCustoms = arrayListOf() //comment for billing
         this.timeOutSplash = 60000L
         this.isLoopAdsSplash = false
-        this.useTechManagerOrDetectTestAd = DETECT_TEST_AD
+        //this.useTechManagerOrDetectTestAd = DETECT_TEST_AD
         this.initRemoteConfig = false
         this.initAdmobApi = false
         this.initAdsConsentManager = false
@@ -433,7 +433,7 @@ class AsyncSplash {
         this.timeOutCallApi = timeOutCallApi
     }
 
-    fun getUserTechManagerOrDetectTestAd(): String {
+    /*fun getUserTechManagerOrDetectTestAd(): String {
         return this.useTechManagerOrDetectTestAd
     }
 
@@ -443,7 +443,7 @@ class AsyncSplash {
 
     fun setUseDetectTestAd() {
         this.useTechManagerOrDetectTestAd = DETECT_TEST_AD
-    }
+    }*/
 
     fun setLoopAdsSplash() { //Load loop splash ads when load fail if time splash < 8s
         this.isLoopAdsSplash = true
@@ -476,6 +476,7 @@ class AsyncSplash {
     } //comment for billing
 
     fun setDebug(isDebug: Boolean) { //Use for TechManager or DetectTestAd
+        Log.d("Admob", "setDebug: isDebug = $isDebug")
         this.isDebug = isDebug
     }
 
@@ -522,10 +523,10 @@ class AsyncSplash {
         this.adsKey = adsKey
     }
 
-    fun setListTurnOffRemoteKeys(listTurnOffRemoteKeys: MutableList<String>) {
+    /*fun setListTurnOffRemoteKeys(listTurnOffRemoteKeys: MutableList<String>) {
         this.listTurnOffRemoteKeys.clear()
         this.listTurnOffRemoteKeys.addAll(listTurnOffRemoteKeys)
-    }
+    }*/
 
     private fun logEventDoneInit() {
         val bundle = Bundle()
@@ -593,7 +594,7 @@ class AsyncSplash {
                     SharePreferenceHelper.getInt(activity, EventTrackingHelper.splash_open, 1) + 1
                 )
                 //2.end increase splash open
-                if (useTechManagerOrDetectTestAd == TECH_MANAGER) {
+                /*if (useTechManagerOrDetectTestAd == TECH_MANAGER) {
                     if (isTech && !isDebug) {
                         turnOffSomeRemoteKeys(activity)
                     }
@@ -601,7 +602,10 @@ class AsyncSplash {
                     if (TechManager.getInstance().isTech(activity) && !isDebug) {
                         turnOffSomeRemoteKeys(activity)
                     }
-                }
+                }*/
+                Log.d("Admob", "check_CNL timeout Screen Splash")
+                Admob.getInstance().startingCheckCNL(context)
+                Log.d("Admob", "=====================")
                 interCallback?.onNextAction()
                 Log.d(TAG, "Timeout Splash.")
                 isTimeout = true
@@ -626,14 +630,14 @@ class AsyncSplash {
                 val asyncRemoteConfig = async { initRemoteConfig(activity) }
                 val asyncUMP = async { initAdsConsentManager(activity) }
                 val asyncBilling = async { initBilling() }
-                val asyncTechManager = async { initTechManager(activity) }
+                //val asyncTechManager = async { initTechManager(activity) }
                 try {
                     //wait to load banner splash (banner splash fix id, don't use api to reduce time load splash)
                     if (!isAsyncSplashAds) {
-                        awaitAll(asyncRemoteConfig, asyncUMP, asyncBilling, asyncTechManager)
-                        if (useTechManagerOrDetectTestAd == TECH_MANAGER && isTech && !isDebug) {
+                        awaitAll(asyncRemoteConfig, asyncUMP, asyncBilling)
+                        /*if (useTechManagerOrDetectTestAd == TECH_MANAGER && isTech && !isDebug) {
                             turnOffSomeRemoteKeys(activity)
-                        }
+                        }*/
                     } else {
                         awaitAll(asyncUMP)
                     }
@@ -693,10 +697,10 @@ class AsyncSplash {
                             showAdsSplash(activity, appOpenCallback, interCallback)
                         }
                         if (isAsyncSplashAds) {
-                            awaitAll(asyncRemoteConfig, asyncTechManager)
-                            if (useTechManagerOrDetectTestAd == TECH_MANAGER && isTech && !isDebug) {
+                            awaitAll(asyncRemoteConfig)
+                            /*if (useTechManagerOrDetectTestAd == TECH_MANAGER && isTech && !isDebug) {
                                 turnOffSomeRemoteKeys(activity)
-                            }
+                            }*/
                         }
                         lifecycleCoroutineScope.launch {
                             //set list random animation
@@ -726,18 +730,21 @@ class AsyncSplash {
         } else {
             logEventStep("AsyncNoInternet")
             if (!isShowAdsSplash && !isTimeout) {
+                Log.d("Admob", "check_CNL No Internet")
+                Admob.getInstance().startingCheckCNL(context)
+                Log.d("Admob", "=====================")
                 onNoInternetAction.invoke()
                 isNoInternetAction = true
             }
         }
     }
 
-    fun turnOffSomeRemoteKeys(activity: Context?) {
+    /*fun turnOffSomeRemoteKeys(activity: Context?) {
         listTurnOffRemoteKeys.forEach {
             Log.d(TAG, "turnOffSomeRemoteKeys: $it")
             RemoteConfigHelper.getInstance().set_config(activity, it, false)
         }
-    }
+    }*/
 
     fun measureDownloadSpeed(
         urlCheckInternetSpeed: String,
@@ -892,7 +899,7 @@ class AsyncSplash {
         }
 
     private var timeInitTechManager = 0L
-    private suspend fun initTechManager(activity: AppCompatActivity?) =
+    /*private suspend fun initTechManager(activity: AppCompatActivity?) =
         suspendCoroutine<Unit> { continuation ->
             var isResumed = false
             timeInitTechManager = 0L
@@ -917,7 +924,7 @@ class AsyncSplash {
                 initTechManager = true
                 Log.d(TAG, "initTechManager else.")
             }
-        }
+        }*/
 
     private var timeInitAdmobApi = 0L
     private suspend fun initAdmobApi(activity: AppCompatActivity?) =
@@ -1133,20 +1140,20 @@ class AsyncSplash {
         if (isShowBannerSplash) {
             Log.d(TAG, "loadBannerSplash.")
             //Reset TechManager to false
-            if (useTechManagerOrDetectTestAd == DETECT_TEST_AD) {
+            /*if (useTechManagerOrDetectTestAd == DETECT_TEST_AD) {
                 TechManager.getInstance().detectedTech(activity, false)
-            }
+            }*/
             frAdsBanner?.visibility = View.VISIBLE
             val bannerBuilder = BannerBuilder(frAdsBanner)
             bannerBuilder.setListIdAdMain(listIdBannerSplash)
             bannerBuilder.callBack = object : BannerCallback() {
                 override fun onAdImpression() {
                     super.onAdImpression()
-                    if (useTechManagerOrDetectTestAd == DETECT_TEST_AD && TechManager.getInstance()
+                    /*if (useTechManagerOrDetectTestAd == DETECT_TEST_AD && TechManager.getInstance()
                             .isTech(activity) && !isDebug
                     ) {
                         turnOffSomeRemoteKeys(activity)
-                    }
+                    }*/
                     Log.d(TAG, "showBannerSplash.")
                 }
 

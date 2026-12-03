@@ -132,9 +132,9 @@ public class SplashActivity extends AppCompatActivity {
         if (!isHandleAsyncSplash) {
             AsyncSplash.Companion.getInstance().init(this, appOpenCallback, interCallback, "c193nrau3dhc", "", "ca-app-pub-3940256099942544~3347511713", jsonIdAdsDefault);
             //AsyncSplash.Companion.getInstance().setUseTechManager(); //case use TechManager Organic
-            AsyncSplash.Companion.getInstance().setUseDetectTestAd(); //case use DetectTestAd
+            //AsyncSplash.Companion.getInstance().setUseDetectTestAd(); //case use DetectTestAd
             //AsyncSplash.Companion.getInstance().setUseIdAdsFromRemoteConfig(true, "id_ads");
-            AsyncSplash.Companion.getInstance().setDebug(true); //use for TechManager, DetectTestAd
+            //AsyncSplash.Companion.getInstance().setDebug(true); //use for TechManager, DetectTestAd
 //            AsyncSplash.Companion.getInstance().setLoadAndShowIdInterAdSplashAsync();
             AsyncSplash.Companion.getInstance().setPreloadResumeAds(false);
             //AsyncSplash.Companion.getInstance().setUseAdPreloading(true);
@@ -157,7 +157,7 @@ public class SplashActivity extends AppCompatActivity {
             //listTurnOffRemote.add("native_wb");
             AsyncSplash.Companion.getInstance().setShowNativeAfterInter(true);
             AsyncSplash.Companion.getInstance().setKeyNativeAfterInter("native_full_splash");
-            AsyncSplash.Companion.getInstance().setListTurnOffRemoteKeys(listTurnOffRemote); //set list off remote of TechManager
+            //AsyncSplash.Companion.getInstance().setListTurnOffRemoteKeys(listTurnOffRemote); //set list off remote of TechManager
             ArrayList<String> listIdBannerSplash = new ArrayList<>();
             listIdBannerSplash.add("ca-app-pub-3940256099942544/6300978111");
             AsyncSplash.Companion.getInstance().setKeyAdsInterSplash("inter_splash");

@@ -11,8 +11,12 @@ import androidx.annotation.Nullable;
 import com.adjust.sdk.Adjust;
 import com.adjust.sdk.AdjustConfig;
 import com.adjust.sdk.LogLevel;
+import com.vifarmer.ads.lib.Utils.RemoteConfigHelper;
 import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.admob.NextGenAds;
+import com.vifarmer.ads.lib.ads.splash_ads.AsyncSplash;
+
+import java.util.List;
 
 public abstract class AdsApplication extends Application implements Application.ActivityLifecycleCallbacks {
     private static final String TAG = "AdsApplication";
@@ -21,7 +25,10 @@ public abstract class AdsApplication extends Application implements Application.
     public void onCreate() {
         super.onCreate();
         Admob.getInstance().setTimeStart(System.currentTimeMillis());
-        //initAdmob();
+        Log.d("Admob", "onCreate Application: getDebugTech() = " + getDebugTech());
+        AsyncSplash.Companion.getInstance().setDebug(getDebugTech());
+        RemoteConfigHelper.getInstance().setListTurnOnRemoteKeys(getListTurnOnRemoteKeys());
+        initAdmob();
         setUpAdjust();
         registerActivityLifecycleCallbacks(this);
     }
@@ -30,6 +37,7 @@ public abstract class AdsApplication extends Application implements Application.
         NextGenAds.initialize(this, () -> {
             Log.d("Admob", "initAdmob: application done");
             Admob.getInstance().setIsInitAdmobDone(true);
+            Admob.getInstance().startingCheckCNL(this);
         });
     }
 
@@ -89,4 +97,10 @@ public abstract class AdsApplication extends Application implements Application.
 
     @NonNull
     public abstract Boolean buildDebug();
+
+    @NonNull
+    public abstract Boolean getDebugTech();
+
+    @NonNull
+    public abstract List<String> getListTurnOnRemoteKeys();
 }
