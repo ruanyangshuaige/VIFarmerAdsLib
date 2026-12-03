@@ -26,7 +26,7 @@ public abstract class AdsApplication extends Application implements Application.
         Log.d("Admob", "onCreate Application: getDebugTech() = " + getDebugTech());
         AsyncSplash.Companion.getInstance().setDebug(getDebugTech());
         RemoteConfigHelper.getInstance().setListTurnOnRemoteKeys(getListTurnOnRemoteKeys());
-        initAdmob();
+//        initAdmob();
         setUpAdjust();
         registerActivityLifecycleCallbacks(this);
     }
