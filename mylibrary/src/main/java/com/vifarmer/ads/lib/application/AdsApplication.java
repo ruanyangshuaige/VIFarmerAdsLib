@@ -11,8 +11,8 @@ import androidx.annotation.Nullable;
 import com.adjust.sdk.Adjust;
 import com.adjust.sdk.AdjustConfig;
 import com.adjust.sdk.LogLevel;
-import com.google.android.libraries.ads.mobile.sdk.MobileAds;
 import com.vifarmer.ads.lib.admob.Admob;
+import com.vifarmer.ads.lib.admob.NextGenAds;
 
 public abstract class AdsApplication extends Application implements Application.ActivityLifecycleCallbacks {
     private static final String TAG = "AdsApplication";
@@ -27,13 +27,10 @@ public abstract class AdsApplication extends Application implements Application.
     }
 
     private void initAdmob() {
-        new Thread(() -> {
-            // Initialize the Google Mobile Ads SDK on a background thread.
-            MobileAds.initialize(this, initializationStatus -> {
-                Log.d("Admob", "initAdmob: application - " + initializationStatus.getAdapterStatusMap());
-                Admob.getInstance().setIsInitAdmobDone(true);
-            });
-        }).start();
+        NextGenAds.initialize(this, () -> {
+            Log.d("Admob", "initAdmob: application done");
+            Admob.getInstance().setIsInitAdmobDone(true);
+        });
     }
 
     private void setUpAdjust() {

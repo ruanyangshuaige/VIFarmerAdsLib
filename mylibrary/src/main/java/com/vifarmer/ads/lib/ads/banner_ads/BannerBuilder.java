@@ -7,7 +7,7 @@ import android.widget.FrameLayout;
 
 import com.vifarmer.ads.lib.callback.BannerCallback;
 import com.vifarmer.ads.lib.R;
-import com.google.android.libraries.ads.mobile.sdk.AdView;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView;
 
 import java.util.ArrayList;
 import java.util.List;
