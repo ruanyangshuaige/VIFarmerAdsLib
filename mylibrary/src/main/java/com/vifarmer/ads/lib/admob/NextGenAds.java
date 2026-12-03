@@ -58,7 +58,8 @@ import java.util.List;
  */
 public final class NextGenAds {
     private static final String TAG = "NextGenAds";
-    private static final String META_APP_ID = "com.google.android.libraries.ads.mobile.sdk.APPLICATION_ID";
+    private static final String META_APP_ID = "com.google.android.gms.ads.APPLICATION_ID";
+    private static final String META_APP_ID_NEXT_GEN = "com.google.android.libraries.ads.mobile.sdk.APPLICATION_ID";
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Object LOCK = new Object();
@@ -85,7 +86,9 @@ public final class NextGenAds {
             Bundle metaData = info.metaData;
             if (metaData != null) {
                 String value = metaData.getString(META_APP_ID);
-                if (value != null) return value;
+                if (value != null && !value.trim().isEmpty()) return value.trim();
+                String nextGenValue = metaData.getString(META_APP_ID_NEXT_GEN);
+                if (nextGenValue != null && !nextGenValue.trim().isEmpty()) return nextGenValue.trim();
             }
         } catch (Exception e) {
             Log.e(TAG, "getAppId: " + e.getMessage());
