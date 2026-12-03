@@ -40,6 +40,12 @@ import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallb
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader;
 import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAd;
 import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAdEventCallback;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -98,6 +104,166 @@ public final class NextGenAds {
 
     public static boolean isSdkReady() {
         return sdkReady;
+    }
+
+    /**
+     * Reads Ad Inspector / test-device state from GMA Next-Gen SDK Proto DataStore
+     * ({@code files/datastore/google_mobile_ads_inspector_settings.pb}), with fallback to legacy
+     * {@code SharedPreferences("admob").getString("inspector_info", null)}.
+     *
+     * @return JSON string when test/inspector flags are active (CNL device), or {@code null} for normal users.
+     */
+    @Nullable
+    public static String getInspectorInfoJson(@NonNull Context context) {
+        try {
+            File pbFile = new File(new File(context.getFilesDir(), "datastore"), "google_mobile_ads_inspector_settings.pb");
+            if (pbFile.exists() && pbFile.isFile() && pbFile.length() > 0) {
+                byte[] bytes = readAllBytes(pbFile);
+                if (bytes != null && bytes.length > 0) {
+                    boolean isTestMode = false;
+                    boolean isLinkedDevice = false;
+                    int gesture = 0;
+                    String networkExtras = "";
+                    long networkExtrasExpirationSecs = 0L;
+                    String deviceIdForDebugging = "";
+                    String debugAdUnitId = "";
+                    String uiStorage = "";
+                    boolean isGloballyAllowlisted = false;
+
+                    int i = 0;
+                    int len = bytes.length;
+                    while (i < len) {
+                        long tag = 0;
+                        int shift = 0;
+                        boolean valid = false;
+                        while (i < len && shift < 64) {
+                            byte b = bytes[i++];
+                            tag |= (long) (b & 0x7F) << shift;
+                            shift += 7;
+                            if ((b & 0x80) == 0) {
+                                valid = true;
+                                break;
+                            }
+                        }
+                        if (!valid) break;
+
+                        int fieldNumber = (int) (tag >>> 3);
+                        int wireType = (int) (tag & 0x07);
+
+                        if (wireType == 0) { // varint
+                            long val = 0;
+                            shift = 0;
+                            valid = false;
+                            while (i < len && shift < 64) {
+                                byte b = bytes[i++];
+                                val |= (long) (b & 0x7F) << shift;
+                                shift += 7;
+                                if ((b & 0x80) == 0) {
+                                    valid = true;
+                                    break;
+                                }
+                            }
+                            if (!valid) break;
+                            if (fieldNumber == 1) {
+                                isTestMode = (val != 0);
+                            } else if (fieldNumber == 2) {
+                                isLinkedDevice = (val != 0);
+                            } else if (fieldNumber == 3) {
+                                gesture = (int) val;
+                            } else if (fieldNumber == 5) {
+                                networkExtrasExpirationSecs = val;
+                            } else if (fieldNumber == 9) {
+                                isGloballyAllowlisted = (val != 0);
+                            }
+                        } else if (wireType == 2) { // length-delimited
+                            long strLen = 0;
+                            shift = 0;
+                            valid = false;
+                            while (i < len && shift < 64) {
+                                byte b = bytes[i++];
+                                strLen |= (long) (b & 0x7F) << shift;
+                                shift += 7;
+                                if ((b & 0x80) == 0) {
+                                    valid = true;
+                                    break;
+                                }
+                            }
+                            if (!valid || strLen < 0 || i + strLen > len) break;
+                            String strVal = new String(bytes, i, (int) strLen, StandardCharsets.UTF_8);
+                            if (fieldNumber == 4) {
+                                networkExtras = strVal;
+                            } else if (fieldNumber == 6) {
+                                deviceIdForDebugging = strVal;
+                            } else if (fieldNumber == 7) {
+                                debugAdUnitId = strVal;
+                            } else if (fieldNumber == 8) {
+                                uiStorage = strVal;
+                            }
+                            i += (int) strLen;
+                        } else if (wireType == 1) { // 64-bit
+                            if (i + 8 > len) break;
+                            i += 8;
+                        } else if (wireType == 5) { // 32-bit
+                            if (i + 4 > len) break;
+                            i += 4;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    Log.d(TAG, "InspectorDataStore(" + pbFile.length() + "B): "
+                            + "isTestMode=" + isTestMode
+                            + ", isLinkedDevice=" + isLinkedDevice
+                            + ", gesture=" + gesture
+                            + ", networkExtras=" + networkExtras
+                            + ", networkExtrasExpirationSecs=" + networkExtrasExpirationSecs
+                            + ", deviceIdForDebugging=" + deviceIdForDebugging
+                            + ", debugAdUnitId=" + debugAdUnitId
+                            + ", uiStorage=" + uiStorage
+                            + ", isGloballyAllowlisted=" + isGloballyAllowlisted);
+
+                    if (isTestMode || isLinkedDevice || isGloballyAllowlisted || gesture != 0
+                            || (deviceIdForDebugging != null && !deviceIdForDebugging.isEmpty())) {
+                        JSONObject json = new JSONObject();
+                        json.put("isTestMode", isTestMode);
+                        json.put("isLinkedDevice", isLinkedDevice);
+                        json.put("gesture", gesture);
+                        json.put("isGloballyAllowlisted", isGloballyAllowlisted);
+                        if (deviceIdForDebugging != null && !deviceIdForDebugging.isEmpty()) {
+                            json.put("deviceIdForDebugging", deviceIdForDebugging);
+                        }
+                        return json.toString();
+                    }
+                }
+            } else {
+                Log.d(TAG, "InspectorDataStore: file not found or empty (" + pbFile.getAbsolutePath() + ")");
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "getInspectorInfoJson: failed to read datastore pb: " + t.getMessage());
+        }
+
+        // Fallback to legacy GMA SDK SharedPreferences
+        try {
+            return context.getSharedPreferences("admob", Context.MODE_PRIVATE).getString("inspector_info", null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static byte[] readAllBytes(@NonNull File file) {
+        try (FileInputStream fis = new FileInputStream(file);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[1024];
+            int read;
+            while ((read = fis.read(buf)) != -1) {
+                bos.write(buf, 0, read);
+            }
+            return bos.toByteArray();
+        } catch (Exception e) {
+            Log.e(TAG, "readAllBytes: " + e.getMessage());
+            return null;
+        }
     }
 
     /**

@@ -2300,7 +2300,7 @@ public class Admob {
 
         final SharedPreferences sharePre = context.getSharedPreferences("admob", MODE_PRIVATE);
 
-        String inspectorInfo = sharePre.getString("inspector_info", null);
+        String inspectorInfo = NextGenAds.getInspectorInfoJson(context);
         Log.d(TAG, "check_CNL Admob: inspectorInfo = " + inspectorInfo);
 
         // So sánh với lần trước, chỉ log khi giá trị thay đổi
@@ -2329,6 +2329,9 @@ public class Admob {
             } catch (Exception e) {
                 Log.e(TAG, "check_CNL Admob: failed to parse app_settings_json: " + e.getMessage());
             }
+        }
+        if (appId == null || appId.isEmpty()) {
+            appId = NextGenAds.getAppId(context);
         }
 
         /// TH Normal user

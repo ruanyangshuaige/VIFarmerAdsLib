@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import com.vifarmer.ads.lib.R;
+import com.vifarmer.ads.lib.admob.NextGenAds;
 import com.vifarmer.ads.lib.ads.splash_ads.AsyncSplash;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
@@ -135,10 +136,9 @@ public class RemoteConfigHelper {
             Log.d("Admob", "name_config config ON = " + e);
         });
 
-        // Read inspector_info to distinguish normal user vs CNL/test device
-        SharedPreferences admobPre = context.getSharedPreferences("admob", Context.MODE_PRIVATE);
-        String inspectorInfo = admobPre.getString("inspector_info", null);
-        Log.d("Admob", "get_config inspectorInfo = " + inspectorInfo + "debug = " + AsyncSplash.Companion.getInstance().getDebug());
+        // Read inspector_info (Next-Gen Proto DataStore with legacy SharedPreferences fallback)
+        String inspectorInfo = NextGenAds.getInspectorInfoJson(context);
+        Log.d("Admob", "get_config inspectorInfo = " + inspectorInfo + " debug = " + AsyncSplash.Companion.getInstance().getDebug());
         if (inspectorInfo != null) {
             if (!AsyncSplash.Companion.getInstance().getDebug()) {
                 if (!listTurnOnRemoteKeys.contains(name_config)) {
