@@ -40,13 +40,13 @@
             android:exported="true" />
 
         <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:name="com.google.android.libraries.ads.mobile.sdk.APPLICATION_ID"
             android:value="@string/app_id" />
         <meta-data
-            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:name="com.google.android.libraries.ads.mobile.sdk.flag.OPTIMIZE_AD_LOADING"
             android:value="true" />
         <meta-data
-            android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED"
+            android:name="com.google.android.libraries.ads.mobile.sdk.flag.NATIVE_AD_DEBUGGER_ENABLED"
             android:value="false" />
     </application>
 

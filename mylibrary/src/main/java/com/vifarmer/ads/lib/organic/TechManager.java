@@ -8,7 +8,7 @@ import android.util.Log;
 
 import com.vifarmer.ads.lib.Utils.NetworkUtil;
 import com.vifarmer.ads.lib.BuildConfig;
-import com.google.android.gms.ads.identifier.AdvertisingIdClient;
+import com.google.android.libraries.ads.mobile.sdk.identifier.AdvertisingIdClient;
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException;
 import com.google.android.gms.common.GooglePlayServicesRepairableException;
 

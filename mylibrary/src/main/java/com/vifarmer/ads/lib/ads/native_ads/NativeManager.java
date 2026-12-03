@@ -15,8 +15,8 @@ import androidx.lifecycle.LifecycleOwner;
 import com.vifarmer.ads.lib.Utils.RemoteConfigHelper;
 import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.callback.NativeCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.nativead.NativeAd;
+import com.google.android.libraries.ads.mobile.sdk.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd;
 
 public class NativeManager implements LifecycleEventObserver {
     private static final String TAG = "NativeManager";

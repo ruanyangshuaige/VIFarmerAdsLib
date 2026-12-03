@@ -1,8 +1,9 @@
 package com.vifarmer.ads.lib.callback;
 
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.nativead.NativeAd;
-import com.google.android.gms.ads.nativead.NativeAdView;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView;
+
 
 public class NativeCallback {
     public void onNativeAdLoaded(NativeAd nativeAd){}

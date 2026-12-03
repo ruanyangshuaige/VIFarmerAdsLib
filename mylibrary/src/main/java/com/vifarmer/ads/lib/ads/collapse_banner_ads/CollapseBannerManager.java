@@ -15,7 +15,7 @@ import androidx.lifecycle.LifecycleOwner;
 import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.admob.admob_interface.IOnAdsFailToLoad;
 import com.vifarmer.ads.lib.admob.admob_interface.IOnAdsImpression;
-import com.google.android.gms.ads.AdView;
+import com.google.android.libraries.ads.mobile.sdk.AdView;
 
 public class CollapseBannerManager implements LifecycleEventObserver {
     private static final String TAG = "CollapseBannerManager";

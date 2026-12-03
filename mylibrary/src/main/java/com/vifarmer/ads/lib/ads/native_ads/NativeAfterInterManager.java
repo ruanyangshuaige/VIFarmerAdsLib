@@ -9,10 +9,9 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.appcompat.widget.AppCompatButton;
-
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.nativead.NativeAd;
-import com.google.android.gms.ads.nativead.NativeAdView;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView;
 import com.vifarmer.ads.lib.R;
 import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.admob.AdmobApi;

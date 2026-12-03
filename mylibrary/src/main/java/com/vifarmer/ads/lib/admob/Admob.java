@@ -28,66 +28,61 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
-import androidx.lifecycle.ProcessLifecycleOwner;
 
-import com.google.ads.mediation.admob.AdMobAdapter;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdLoader;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.AdSize;
-import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.ResponseInfo;
-import com.google.android.gms.ads.VideoController;
-import com.google.android.gms.ads.VideoOptions;
-import com.google.android.gms.ads.interstitial.InterstitialAd;
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
-import com.google.android.gms.ads.interstitial.InterstitialAdPreloader;
-import com.google.android.gms.ads.nativead.MediaView;
-import com.google.android.gms.ads.nativead.NativeAd;
-import com.google.android.gms.ads.nativead.NativeAdOptions;
-import com.google.android.gms.ads.nativead.NativeAdView;
-import com.google.android.gms.ads.preload.PreloadCallbackV2;
-import com.google.android.gms.ads.preload.PreloadConfiguration;
-import com.google.android.gms.ads.rewarded.RewardedAd;
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
-import com.google.android.gms.ads.rewarded.RewardedAdPreloader;
-import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAd;
-import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.AdError;
+import com.google.android.libraries.ads.mobile.sdk.mediation.admob.AdMobAdapter;
+import com.google.android.libraries.ads.mobile.sdk.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.common.ResponseInfo;
+import com.google.android.libraries.ads.mobile.sdk.common.VideoController;
+import com.google.android.libraries.ads.mobile.sdk.common.VideoOptions;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader;
+import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView;
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader;
+import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAd;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdEventCallback;
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdValue;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdEventCallback;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback;
+import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAdEventCallback;
 import com.vifarmer.ads.lib.R;
 import com.vifarmer.ads.lib.Utils.AdjustUtil;
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper;
 import com.vifarmer.ads.lib.Utils.NetworkUtil;
 import com.vifarmer.ads.lib.Utils.RemoteConfigHelper;
-import com.vifarmer.ads.lib.Utils.SharePreferenceHelper;
-import com.vifarmer.ads.lib.admob.admob_interface.IOnAdsFailToLoad;
-import com.vifarmer.ads.lib.admob.admob_interface.IOnAdsImpression;
 import com.vifarmer.ads.lib.admob.admob_interface.IOnInitAdmobDone;
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager;
-import com.vifarmer.ads.lib.ads.collapse_banner_ads.CollapseBannerHelper;
-import com.vifarmer.ads.lib.ads.inter_ads.InterHelper;
 import com.vifarmer.ads.lib.ads.native_ads.NativeAfterInterManager;
 import com.vifarmer.ads.lib.ads.splash_ads.AsyncSplash;
-import com.vifarmer.ads.lib.callback.BannerCallback;
 import com.vifarmer.ads.lib.callback.InterCallback;
 import com.vifarmer.ads.lib.callback.NativeCallback;
-import com.vifarmer.ads.lib.callback.RewardedCallback;
-import com.vifarmer.ads.lib.callback.RewardedInterCallback;
 import com.vifarmer.ads.lib.dialog.LoadingAdsDialog;
 import com.vifarmer.ads.lib.iap.IAPManager;
-import com.vifarmer.ads.lib.organic.TechManager;
 import com.vifarmer.ads.lib.ump.AdsConsentManager;
 import com.vifarmer.ads.lib.view.NativeAfterInterActivity;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Collections;
 
 public class Admob {
     private static Admob INSTANCE;
@@ -150,14 +145,14 @@ public class Admob {
     public void initAdmob(Activity activity, IOnInitAdmobDone iOnInitAdmobDone) {
         resetVariable();
         initLoadingDialog(activity);
-        new Thread(() -> {
+       /* new Thread(() -> {
             // Initialize the Google Mobile Ads SDK on a background thread.
             MobileAds.initialize(activity, initializationStatus -> {
                 Log.d(TAG, "initAdmob: " + initializationStatus.getAdapterStatusMap());
                 setIsInitAdmobDone(true);
                 iOnInitAdmobDone.onInitAdmobDone();
             });
-        }).start();
+        }).start();*/
     }
 
     private void resetVariable() {
@@ -380,18 +375,10 @@ public class Admob {
         }
         isInterOrRewardedShowing = true;
         EventTrackingHelper.logEvent(activity, remoteKey + "_true");
-        AdRequest.Builder adRequestBuilder = new AdRequest.Builder();
-        if (timeHttpInter != -1) adRequestBuilder.setHttpTimeoutMillis(timeHttpInter);
-        AdRequest adRequest = adRequestBuilder.build();
-        InterstitialAd.load(activity, listIdInterTemp.get(0), adRequest,
-                new InterstitialAdLoadCallback() {
+        NextGenAds.loadInterstitial(activity, listIdInterTemp.get(0),
+                new AdLoadCallback<InterstitialAd>() {
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        //Tracking revenue
-                        interstitialAd.setOnPaidEventListener(adValue -> {
-                            //Adjust
-                            AdjustUtil.trackRevenue(interstitialAd.getResponseInfo().getLoadedAdapterResponseInfo(), adValue, listIdInterTemp.get(0), remoteKey);
-                        });
                         // The mInterstitialAd reference will be null until
                         // an ad is loaded.
                         interCallback.onAdLoaded(interstitialAd);
@@ -432,7 +419,13 @@ public class Admob {
             return;
         }
         if (!isLoadInterAdsIdTimeout && !activity.isFinishing() && !activity.isDestroyed()) {
-            mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+            mInterstitialAd.setAdEventCallback(NextGenAds.onMain(new InterstitialAdEventCallback() {
+                @Override
+                public void onAdPaid(@NonNull AdValue adValue) {
+                    //Tracking revenue (Adjust)
+                    AdjustUtil.trackRevenue(mInterstitialAd.getResponseInfo().getLoadedAdSourceResponseInfo(), adValue, mInterstitialAd.getAdUnitId(), remoteKey);
+                }
+
                 @Override
                 public void onAdClicked() {
                     AppOpenManager.isLastActionClickAd = true;
@@ -456,7 +449,7 @@ public class Admob {
                 }
 
                 @Override
-                public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError adError) {
                     // Called when ad fails to show.
                     Log.e(TAG, "INTER: Ad failed to show fullscreen content. " + remoteKey);
                     interCallback.onAdFailedToShowFullScreenContent();
@@ -479,12 +472,11 @@ public class Admob {
                 public void onAdShowedFullScreenContent() {
                     // Called when ad is shown.
                     Log.d(TAG, "INTER: Ad showed fullscreen content. " + remoteKey);
-                    attachLottieToInterCloseButton(activity, false);
                     interCallback.onAdShowedFullScreenContent();
                     isInterOrRewardedShowing = true;
                     removeHandlerInterAds();
                 }
-            });
+            }));
             isInterOrRewardedShowing = true;
             if (openActivityAfterShowInterAds) {
                 interCallback.onNextAction();
@@ -553,18 +545,10 @@ public class Admob {
         }
         isInterOrRewardedShowing = true;
         EventTrackingHelper.logEvent(activity, remoteKeyInter + "_true");
-        AdRequest.Builder adRequestBuilder = new AdRequest.Builder();
-        if (timeHttpInter != -1) adRequestBuilder.setHttpTimeoutMillis(timeHttpInter);
-        AdRequest adRequest = adRequestBuilder.build();
-        InterstitialAd.load(activity, listIdInterTemp.get(0), adRequest,
-                new InterstitialAdLoadCallback() {
+        NextGenAds.loadInterstitial(activity, listIdInterTemp.get(0),
+                new AdLoadCallback<InterstitialAd>() {
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        //Tracking revenue
-                        interstitialAd.setOnPaidEventListener(adValue -> {
-                            //Adjust
-                            AdjustUtil.trackRevenue(interstitialAd.getResponseInfo().getLoadedAdapterResponseInfo(), adValue, listIdInterTemp.get(0), remoteKeyInter);
-                        });
                         // The mInterstitialAd reference will be null until
                         // an ad is loaded.
                         interCallback.onAdLoaded(interstitialAd);
@@ -619,7 +603,13 @@ public class Admob {
             return;
         }
         if (!isLoadInterAdsIdTimeout && !activity.isFinishing() && !activity.isDestroyed()) {
-            mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+            mInterstitialAd.setAdEventCallback(NextGenAds.onMain(new InterstitialAdEventCallback() {
+                @Override
+                public void onAdPaid(@NonNull AdValue adValue) {
+                    //Tracking revenue (Adjust)
+                    AdjustUtil.trackRevenue(mInterstitialAd.getResponseInfo().getLoadedAdSourceResponseInfo(), adValue, mInterstitialAd.getAdUnitId(), remoteKeyInter);
+                }
+
                 @Override
                 public void onAdClicked() {
                     AppOpenManager.isLastActionClickAd = true;
@@ -635,15 +625,15 @@ public class Admob {
                     // Set the ad reference to null so you don't show the ad a second time.
                     Log.d(TAG, "INTER: Ad dismissed fullscreen content. " + remoteKeyInter + " ,openActivityAfterShowInterAds = " + openActivityAfterShowInterAds);
                     interCallback.onAdDismissedFullScreenContent();
-                    if (!openActivityAfterShowInterAds) {
-                        if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
-                            if (isShowNativeAfterInter) {
-                                canCountTimeStartToShowXButtonNativeAfterInter = true;
-                                startNativeAfterInter(activity, interCallback);
-                            } else {
-                                interCallback.onNextAction();
-                            }
+//                    if (!openActivityAfterShowInterAds) {
+                    if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
+                        if (isShowNativeAfterInter) {
+                            startNativeAfterInter(activity, interCallback);
                         } else {
+                            interCallback.onNextAction();
+                        }
+                    } else {
+                        if (!openActivityAfterShowInterAds) {
                             interCallback.onNextAction();
                         }
                     }
@@ -652,31 +642,20 @@ public class Admob {
                 }
 
                 @Override
-                public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError adError) {
                     // Called when ad fails to show.
                     Log.e(TAG, "INTER: Ad failed to show fullscreen content. " + remoteKeyInter);
                     interCallback.onAdFailedToShowFullScreenContent();
-                    if (!openActivityAfterShowInterAds) {
-                        if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
-                            if (isShowNativeAfterInter) {
-                                canCountTimeStartToShowXButtonNativeAfterInter = true;
-                                startNativeAfterInter(activity, interCallback);
-                            } else {
-                                interCallback.onNextAction();
-                            }
+//                    if (!openActivityAfterShowInterAds) {
+                    if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
+                        if (isShowNativeAfterInter) {
+                            startNativeAfterInter(activity, interCallback);
                         } else {
                             interCallback.onNextAction();
                         }
                     } else {
-                        /// can check neu truong hop load fail native after inter thi dismiss chuyen onnext
-                        if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
-                            if (isShowNativeAfterInter) {
-                                NativeAd nativeAd = NativeAfterInterManager.mapNativeAdsAfterInter.get(adsKeyNative);
-                                if (nativeAd == null) {
-                                    interCallback.onNextAction();
-                                }
-
-                            }
+                        if (!openActivityAfterShowInterAds) {
+                            interCallback.onNextAction();
                         }
                     }
                     isInterOrRewardedShowing = false;
@@ -695,12 +674,11 @@ public class Admob {
                 public void onAdShowedFullScreenContent() {
                     // Called when ad is shown.
                     Log.d(TAG, "INTER: Ad showed fullscreen content. " + remoteKeyInter);
-                    attachLottieToInterCloseButton(activity, false);
                     interCallback.onAdShowedFullScreenContent();
                     isInterOrRewardedShowing = true;
                     removeHandlerInterAds();
                 }
-            });
+            }));
             isInterOrRewardedShowing = true;
             if (openActivityAfterShowInterAds) {
                 if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
@@ -735,29 +713,25 @@ public class Admob {
         EventTrackingHelper.logEvent(context, remoteKey + "_true");
 
         Log.d(TAG, "INTER Ad Preload: number ad preloading = " + AsyncSplash.Companion.getInstance().getNumberPreloading());
-        PreloadConfiguration configuration = new PreloadConfiguration.Builder(listIdInter.get(0)).setBufferSize(AsyncSplash.Companion.getInstance().getNumberPreloading()).build();
+        PreloadConfiguration configuration = new PreloadConfiguration(new AdRequest.Builder(listIdInter.get(0)).build(), AsyncSplash.Companion.getInstance().getNumberPreloading());
 
-        PreloadCallbackV2 callback = new PreloadCallbackV2() {
+        PreloadCallback callback = new PreloadCallback() {
             @Override
-            public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
-                super.onAdFailedToPreload(s, adError);
+            public void onAdFailedToPreload(@NonNull String s, @NonNull LoadAdError adError) {
                 EventTrackingHelper.logEvent(context, remoteKey + "inter_preload_failed");
                 Log.d(TAG, "INTER Ad Preload: Preload ad " + s + " failed to load with error: " + adError.getMessage());
                 interCallback.onAdFailedToLoad();
             }
 
             @Override
-            public void onAdPreloaded(@NonNull String s, @Nullable ResponseInfo responseInfo) {
-                super.onAdPreloaded(s, responseInfo);
+            public void onAdPreloaded(@NonNull String s, @NonNull ResponseInfo responseInfo) {
                 EventTrackingHelper.logEvent(context, remoteKey + "inter_preload_loaded");
                 Log.d(TAG, "INTER Ad Preload: Preload ad for " + s + " is available.");
                 interCallback.onAdLoaded(null);
             }
 
-
             @Override
             public void onAdsExhausted(@NonNull String s) {
-                super.onAdsExhausted(s);
                 Log.d(TAG, "INTER Ad Preload: Preload ad for " + s + " is exhausted.");
             }
         };
@@ -811,15 +785,16 @@ public class Admob {
             }
         }
 
-        InterstitialAd ad = InterstitialAdPreloader.pollAd(listIdInter.get(0));
+        InterstitialAd ad = NextGenAds.pollInterstitial(listIdInter.get(0));
         if (ad != null) {
-            ad.setOnPaidEventListener(
-                    adValue -> {
-                        AdjustUtil.trackRevenue(ad.getResponseInfo().getLoadedAdapterResponseInfo(), adValue, listIdInter.get(0), remoteKey);
-                    }
-            );
 
-            ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            ad.setAdEventCallback(NextGenAds.onMain(new InterstitialAdEventCallback() {
+                @Override
+                public void onAdPaid(@NonNull AdValue adValue) {
+                    //Tracking revenue (Adjust)
+                    AdjustUtil.trackRevenue(ad.getResponseInfo().getLoadedAdSourceResponseInfo(), adValue, ad.getAdUnitId(), remoteKey);
+                }
+
                 @Override
                 public void onAdClicked() {
                     AppOpenManager.isLastActionClickAd = true;
@@ -865,7 +840,7 @@ public class Admob {
                 }
 
                 @Override
-                public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError adError) {
                     Log.e(TAG, "INTER Ad Preload: Ad failed to show fullscreen content. " + remoteKey);
                     EventTrackingHelper.logEvent(activity, remoteKey + "inter_preload_failed_to_show");
                     interCallback.onAdFailedToShowFullScreenContent();
@@ -910,9 +885,7 @@ public class Admob {
 
                 @Override
                 public void onAdShowedFullScreenContent() {
-                    super.onAdShowedFullScreenContent();
                     Log.d(TAG, "INTER Ad Preload: Ad showed fullscreen content. " + remoteKey);
-                    attachLottieToInterCloseButton(activity, false);
                     EventTrackingHelper.logEvent(activity, remoteKey + "inter_preload_show_full_screen");
                     interCallback.onAdShowedFullScreenContent();
                     if (!activity.isFinishing() && !activity.isDestroyed() && isShowLoading && loadingAdsDialog != null && loadingAdsDialog.isShowing()) {
@@ -921,7 +894,7 @@ public class Admob {
                     isInterOrRewardedShowing = true;
                     removeHandlerInterAds();
                 }
-            });
+            }));
             isInterOrRewardedShowing = true;
             Log.d(TAG, "INTER Ad Preload: call show ads - getShowNativeAfterInter =  " + AsyncSplash.Companion.getInstance().getShowNativeAfterInter() + ", isShowNativeAfterInter = " + isShowNativeAfterInter + ", openActivityAfterShowInterAds = " + openActivityAfterShowInterAds);
 
@@ -946,7 +919,6 @@ public class Admob {
                     if (nativeAd == null) {
                         interCallback.onNextAction();
                     } else {
-                        canCountTimeStartToShowXButtonNativeAfterInter = true;
                         startNativeAfterInter(activity, interCallback);
                     }
                 } else {
@@ -1040,13 +1012,12 @@ public class Admob {
             EventTrackingHelper.logEvent(activity, remoteKey + "_true");
 
 
-            PreloadConfiguration configuration = new PreloadConfiguration.Builder(listIdInterTemp.get(0)).setBufferSize(AsyncSplash.Companion.getInstance().getNumberPreloading()).build();
+            PreloadConfiguration configuration = new PreloadConfiguration(new AdRequest.Builder(listIdInterTemp.get(0)).build(), AsyncSplash.Companion.getInstance().getNumberPreloading());
 
             final AtomicBoolean isFirstLoadAd = new AtomicBoolean(true);
-            PreloadCallbackV2 callback = new PreloadCallbackV2() {
+            PreloadCallback callback = new PreloadCallback() {
                 @Override
-                public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
-                    super.onAdFailedToPreload(s, adError);
+                public void onAdFailedToPreload(@NonNull String s, @NonNull LoadAdError adError) {
                     EventTrackingHelper.logEvent(activity, remoteKey + "inter_preload_failed");
                     Log.d(TAG, "INTER Ad Preload - loadAndShow: onAdFailedToPreload - Preload ad " + s + " failed to load with error: " + adError.getMessage());
                     if (!activity.isFinishing() && !activity.isDestroyed() && loadingAdsDialog != null && loadingAdsDialog.isShowing()) {
@@ -1058,7 +1029,6 @@ public class Admob {
                         if (AsyncSplash.Companion.getInstance().getShowNativeAfterInter()) {
                             if (isShowNativeAfterInter) {
                                 Log.d(TAG, "INTER Ad Preload - loadAndShow: onAdFailedToPreload - show Native after inter");
-                                canCountTimeStartToShowXButtonNativeAfterInter = true;
                                 startNativeAfterInter(activity, interCallback);
                             } else {
                                 Log.d(TAG, "INTER Ad Preload - loadAndShow: onAdFailedToPreload - ONNEXT Not show Native after inter");
@@ -1073,8 +1043,7 @@ public class Admob {
                 }
 
                 @Override
-                public void onAdPreloaded(@NonNull String s, @Nullable ResponseInfo responseInfo) {
-                    super.onAdPreloaded(s, responseInfo);
+                public void onAdPreloaded(@NonNull String s, @NonNull ResponseInfo responseInfo) {
                     EventTrackingHelper.logEvent(activity, remoteKey + "inter_preload_loaded");
                     Log.d(TAG, "INTER Ad Preload - loadAndShow: Preload ad for " + s + " is available.");
                     if (!activity.isFinishing() && !activity.isDestroyed() && loadingAdsDialog != null && loadingAdsDialog.isShowing()) {
@@ -1087,13 +1056,12 @@ public class Admob {
 
                 }
 
-
                 @Override
                 public void onAdsExhausted(@NonNull String s) {
-                    super.onAdsExhausted(s);
                     Log.d(TAG, "INTER Ad Preload - loadAdnShow: Preload ad for " + s + " is exhausted.");
                 }
             };
+
 
             InterstitialAdPreloader.start(listIdInterTemp.get(0), configuration, callback);
         }
@@ -1195,7 +1163,7 @@ public class Admob {
 
         PreloadConfiguration configuration = new PreloadConfiguration.Builder(listIdInterTemp.get(0)).setBufferSize(AsyncSplash.Companion.getInstance().getNumberPreloadingSplash()).build();
 
-        PreloadCallbackV2 callback = new PreloadCallbackV2() {
+        PreloadCallback callback = new PreloadCallback() {
             @Override
             public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
                 super.onAdFailedToPreload(s, adError);
@@ -1547,7 +1515,7 @@ public class Admob {
             }
         }
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+             mInterstitialAd.setAdEventCallback(NextGenAds.onMain(new InterstitialAdEventCallback() {
                 @Override
                 public void onAdClicked() {
                     AppOpenManager.isLastActionClickAd = true;
@@ -3368,7 +3336,7 @@ public class Admob {
         //Check condition
         if (!NetworkUtil.isNetworkActive(activity) || listIdNativeTemp.isEmpty() || !AdsConsentManager.getConsentResult(activity) || !isShowAllAds || IAPManager.getInstance().isPurchase() || !RemoteConfigHelper.getInstance().get_config(activity, remoteKey)) {
             Log.d(TAG, "NATIVE: Check condition. RemoteKey:" + remoteKey + "_Network:" + NetworkUtil.isNetworkActive(activity) + "_IdEmpty:" + listIdNativeTemp.isEmpty() + "_UMP:" + AdsConsentManager.getConsentResult(activity) + "_ShowAllAds:" + isShowAllAds + "_IAP:" + IAPManager.getInstance().isPurchase() + "_RemoteConfig:" + RemoteConfigHelper.getInstance().get_config(activity, remoteKey));
-            nativeCallback.onAdFailedToLoad(new LoadAdError(2025, "Check condition", "Check condition", new AdError(2025, "Check condition", "Check condition"), null));
+            nativeCallback.onAdFailedToLoad(new LoadAdError(LoadAdError.ErrorCode.INTERNAL_ERROR, "Check condition", null));
             return;
         }
         //log event can request ads
@@ -4069,10 +4037,8 @@ public class Admob {
 
     public void populateNativeAdView(NativeAd nativeAd, NativeAdView adView) {
         // Set the media view.
+        // Next-Gen SDK: the MediaView is passed to registerNativeAd() (no setMediaView()).
         MediaView mediaView = adView.findViewById(R.id.ad_media);
-        if (mediaView != null) {
-            adView.setMediaView(mediaView);
-        }
 
         // Set other ad assets.
         View viewHeadline = adView.findViewById(R.id.ad_headline);
@@ -4111,9 +4077,6 @@ public class Admob {
         // The headline and mediaContent are guaranteed to be in every NativeAd.
         if (adView.getHeadlineView() != null && nativeAd.getHeadline() != null) {
             ((TextView) adView.getHeadlineView()).setText(nativeAd.getHeadline());
-        }
-        if (adView.getMediaView() != null && nativeAd.getMediaContent() != null) {
-            adView.getMediaView().setMediaContent(nativeAd.getMediaContent());
         }
 
         // These assets aren't guaranteed to be in every NativeAd, so it's important to
@@ -4192,7 +4155,7 @@ public class Admob {
 
         // This method tells the Google Mobile Ads SDK that you have finished populating your
         // native ad view with this native ad.
-        adView.setNativeAd(nativeAd);
+        adView.registerNativeAd(nativeAd, mediaView);
 
         // Get the video controller for the ad. One will always be provided, even if the ad doesn't
         // have a video asset.
@@ -4201,7 +4164,7 @@ public class Admob {
             vc = nativeAd.getMediaContent().getVideoController();
         }
         // Updates the UI to say whether or not this ad has a video asset.
-        if (nativeAd.getMediaContent() != null && nativeAd.getMediaContent().hasVideoContent()) {
+        if (nativeAd.getMediaContent() != null && nativeAd.getMediaContent().getHasVideoContent()) {
 
             // Create a new VideoLifecycleCallbacks object and pass it to the VideoController. The
             // VideoController will call methods on this object when events occur in the video
@@ -4214,7 +4177,6 @@ public class Admob {
                                 // Publishers should allow native ads to complete video playback before
                                 // refreshing or replacing them with another ad in the same UI location.
                                 Log.d(TAG, "Video status: Video playback has ended.");
-                                super.onVideoEnd();
                             }
                         });
             }
@@ -4507,7 +4469,7 @@ public class Admob {
 
             final AtomicBoolean isFirstLoadAd = new AtomicBoolean(true);
 
-            PreloadCallbackV2 callback = new PreloadCallbackV2() {
+            PreloadCallback callback = new PreloadCallback() {
                 @Override
                 public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
                     Log.d(TAG, "REWARD Ad Preload  - loadAndShow: Preload ad " + s + " failed to load with error: " + adError.getMessage());
@@ -4557,7 +4519,7 @@ public class Admob {
 
         PreloadConfiguration configuration = new PreloadConfiguration.Builder(listIdRewarded.get(0)).setBufferSize(AsyncSplash.Companion.getInstance().getNumberPreloading()).build();
 
-        PreloadCallbackV2 callback = new PreloadCallbackV2() {
+        PreloadCallback callback = new PreloadCallback() {
             @Override
             public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
                 Log.d(TAG, "REWARD Ad Preload: Preload ad " + s + " failed to load with error: " + adError.getMessage());

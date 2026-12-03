@@ -12,7 +12,7 @@ import com.vifarmer.ads.lib.admob.AdmobApi;
 import com.vifarmer.ads.lib.callback.NativeCallback;
 import com.vifarmer.ads.lib.R;
 import com.facebook.shimmer.ShimmerFrameLayout;
-import com.google.android.gms.ads.nativead.NativeAdView;
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView;
 
 import java.util.ArrayList;
 import java.util.List;

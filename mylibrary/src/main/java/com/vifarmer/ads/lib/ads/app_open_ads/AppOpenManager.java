@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ProcessLifecycleOwner;
 
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
 import com.vifarmer.ads.lib.Utils.AdjustUtil;
 import com.vifarmer.ads.lib.Utils.EventTrackingHelper;
 import com.vifarmer.ads.lib.Utils.NetworkUtil;
@@ -23,22 +24,21 @@ import com.vifarmer.ads.lib.Utils.RemoteConfigHelper;
 import com.vifarmer.ads.lib.Utils.SharePreferenceHelper;
 import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.admob.AdmobApi;
+import com.vifarmer.ads.lib.admob.NextGenAds;
 import com.vifarmer.ads.lib.callback.AppOpenCallback;
 import com.vifarmer.ads.lib.ads.splash_ads.AsyncSplash;
 import com.vifarmer.ads.lib.dialog.LoadingAdsResumeDialog;
 import com.vifarmer.ads.lib.iap.IAPManager;
 import com.vifarmer.ads.lib.organic.TechManager;
 import com.vifarmer.ads.lib.ump.AdsConsentManager;
-import com.google.android.gms.ads.AdActivity;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.ResponseInfo;
-import com.google.android.gms.ads.appopen.AppOpenAd;
-import com.google.android.gms.ads.appopen.AppOpenAdPreloader;
-import com.google.android.gms.ads.preload.PreloadCallbackV2;
-import com.google.android.gms.ads.preload.PreloadConfiguration;
+import com.google.android.libraries.ads.mobile.sdk.common.AdActivity;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.common.ResponseInfo;
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAd;
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdPreloader;
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -216,39 +216,33 @@ public class AppOpenManager implements Application.ActivityLifecycleCallbacks, D
             loadingAdsResumeDialog.show();
         }
 
-        AdRequest request = new AdRequest.Builder().build();
-        AppOpenAd.load(activity, listIdOpenResumeTemp.get(0), request, new AppOpenAd.AppOpenAdLoadCallback() {
-            @Override
-            public void onAdLoaded(@NonNull AppOpenAd ad) {
-                //Tracking revenue
-                ad.setOnPaidEventListener(adValue -> {
-                    //Adjust
-                    ad.getResponseInfo();
-                    AdjustUtil.trackRevenue(ad.getResponseInfo().getLoadedAdapterResponseInfo(), adValue, listIdOpenResumeTemp.get(0), remoteKey);
-                });
-                Log.i(TAG, "onAdLoaded. " + remoteKey);
-                appOpenAd = ad;
-                isLoadingAd = false;
-                loadTime = (new Date()).getTime();
-                if (appOpenCallback != null) {
-                    appOpenCallback.onAdLoaded(ad);
-                }
-                showAdIfAvailableWelcomeBackLoadAndShow(activity, listIdOpenResume, appOpenCallback, remoteKey, false);
-            }
+        NextGenAds.loadAppOpen(activity, listIdOpenResumeTemp.get(0),
+                new AdLoadCallback<AppOpenAd>() {
+                    @Override
+                    public void onAdLoaded(@NonNull AppOpenAd ad) {
+                        Log.i(TAG, "onAdLoaded. " + remoteKey);
+                        appOpenAd = ad;
+                        isLoadingAd = false;
+                        loadTime = (new Date()).getTime();
+                        if (appOpenCallback != null) {
+                            appOpenCallback.onAdLoaded(ad);
+                        }
+                        showAdIfAvailableWelcomeBackLoadAndShow(activity, listIdOpenResume, appOpenCallback, remoteKey, false);
+                    }
 
-            @Override
-            public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                Log.e(TAG, "onAdFailedToLoad. " + loadAdError + ". " + remoteKey);
-                isLoadingAd = false;
-                if (!listIdOpenResumeTemp.isEmpty()) {
-                    listIdOpenResumeTemp.remove(0);
-                }
-                if (appOpenCallback != null) {
-                    appOpenCallback.onAdFailedToLoad();
-                }
-                loadAndShowResumeAds(activity, listIdOpenResumeTemp, appOpenCallback, remoteKey);
-            }
-        });
+                    @Override
+                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                        Log.e(TAG, "onAdFailedToLoad. " + loadAdError + ". " + remoteKey);
+                        isLoadingAd = false;
+                        if (!listIdOpenResumeTemp.isEmpty()) {
+                            listIdOpenResumeTemp.remove(0);
+                        }
+                        if (appOpenCallback != null) {
+                            appOpenCallback.onAdFailedToLoad();
+                        }
+                        loadAndShowResumeAds(activity, listIdOpenResumeTemp, appOpenCallback, remoteKey);
+                    }
+                });
     }
 
     public void showAdIfAvailableWelcomeBackLoadAndShow(@NonNull final Activity activity, List<String> listIdOpenResume, AppOpenCallback appOpenCallback, String remoteKey, boolean isCheckDisableWithClass) {
@@ -650,7 +644,7 @@ public class AppOpenManager implements Application.ActivityLifecycleCallbacks, D
         Log.d(TAG, "APP Open Preload: number ad preloading = " + AsyncSplash.Companion.getInstance().getNumberPreloading());
         PreloadConfiguration configuration = new PreloadConfiguration.Builder(listIdOpenResume.get(0)).setBufferSize(AsyncSplash.Companion.getInstance().getNumberPreloading()).build();
 
-        PreloadCallbackV2 callback = new PreloadCallbackV2() {
+        PreloadCallback callback = new PreloadCallback() {
             @Override
             public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
                 isLoadingAd = false;
@@ -861,11 +855,11 @@ public class AppOpenManager implements Application.ActivityLifecycleCallbacks, D
 
         isLoadingAdSplash = true;
 
-        Log.d(TAG, "App Open Preload SPLASH: number ad preloading = "+AsyncSplash.Companion.getInstance().getNumberPreloadingSplash());
+        Log.d(TAG, "App Open Preload SPLASH: number ad preloading = "+ AsyncSplash.Companion.getInstance().getNumberPreloadingSplash());
 
         PreloadConfiguration configuration = new PreloadConfiguration.Builder(listIdOpenResumeTemp.get(0)).setBufferSize(AsyncSplash.Companion.getInstance().getNumberPreloadingSplash()).build();
 
-        PreloadCallbackV2 callback = new PreloadCallbackV2() {
+        PreloadCallback callback = new PreloadCallback() {
             @Override
             public void onAdFailedToPreload(@NonNull String s, @NonNull AdError adError) {
                 Log.d(TAG, "App Open Preload SPLASH: Preload ad " + s + " had an error : " + adError.getMessage() + ".");

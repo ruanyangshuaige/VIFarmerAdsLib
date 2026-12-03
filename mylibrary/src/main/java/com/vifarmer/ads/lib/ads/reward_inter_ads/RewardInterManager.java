@@ -7,7 +7,7 @@ import com.vifarmer.ads.lib.admob.Admob;
 import com.vifarmer.ads.lib.admob.AdmobApi;
 import com.vifarmer.ads.lib.ads.app_open_ads.AppOpenManager;
 import com.vifarmer.ads.lib.callback.RewardedInterCallback;
-import com.google.android.gms.ads.rewardedinterstitial.RewardedInterstitialAd;
+import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAd;
 
 import java.util.HashMap;
 import java.util.Map;
