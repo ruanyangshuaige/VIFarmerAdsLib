@@ -34,6 +34,7 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ProcessLifecycleOwner;
 
+import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.mediation.admob.AdMobAdapter;
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize;
@@ -42,6 +43,7 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 import com.google.android.libraries.ads.mobile.sdk.common.ResponseInfo;
 import com.google.android.libraries.ads.mobile.sdk.common.VideoController;
 import com.google.android.libraries.ads.mobile.sdk.common.VideoOptions;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdPreloader;
 import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView;
@@ -96,6 +98,7 @@ import com.vifarmer.ads.lib.iap.IAPManager;
 import com.vifarmer.ads.lib.organic.TechManager;
 import com.vifarmer.ads.lib.ump.AdsConsentManager;
 import com.vifarmer.ads.lib.view.NativeAfterInterActivity;
+import com.google.android.gms.ads.MobileAds;
 
 import java.util.Collections;
 import java.util.Locale;
@@ -159,17 +162,26 @@ public class Admob {
         return INSTANCE;
     }
 
-    public void initAdmob(Activity activity, IOnInitAdmobDone iOnInitAdmobDone) {
+    public void initAdmob(Activity activity) {
         resetVariable();
         initLoadingDialog(activity);
-       /* new Thread(() -> {
-            // Initialize the Google Mobile Ads SDK on a background thread.
-            MobileAds.initialize(activity, initializationStatus -> {
-                Log.d(TAG, "initAdmob: " + initializationStatus.getAdapterStatusMap());
-                setIsInitAdmobDone(true);
-                iOnInitAdmobDone.onInitAdmobDone();
+        try {
+            long startTime = System.currentTimeMillis();
+            // GMA Next-Gen SDK: must be initialized (with the AdMob app id) before loading any ad.
+            // The app id is read from the manifest meta-data com.google.android.gms.ads.APPLICATION_ID
+            // (or from Admob.getInstance().setAppID(...) if set before super.onCreate()).
+            NextGenAds.initialize(activity, () -> {
+                float timeToInit = (System.currentTimeMillis() - startTime) / 1000.0f;
+                Log.d("AdmobInit", "initAdmob:timeToInit: " + timeToInit);
+                EventTrackingHelper.logEventWithAParam(activity,
+                        "done_init_admob",
+                        "time_between_step",
+                        String.format(Locale.US, "%.1f", timeToInit)
+                );
             });
-        }).start();*/
+        } catch (Throwable t) {
+            Log.e(TAG, "MobileAds.initialize failed: " + t.getMessage(), t);
+        }
     }
 
     private void resetVariable() {

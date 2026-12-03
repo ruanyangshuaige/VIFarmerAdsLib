@@ -882,9 +882,7 @@ class AsyncSplash {
                 if (!isResumed) {
                     isResumed = true
                     if (it) {
-                        Admob.getInstance().initAdmob(activity) {
-//                            onInitAdmobDone?.invoke()
-                        }
+                        Admob.getInstance().initAdmob(activity)
                         activity?.let { it1 ->
                             AppOpenManager.getInstance().disableAppResumeWithActivity(it1.javaClass)
                         }
